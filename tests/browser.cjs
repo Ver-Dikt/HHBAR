@@ -24,6 +24,17 @@ const server = spawn(process.execPath,['tools/serve.cjs'],{cwd:root,stdio:'ignor
         if (await description.evaluate(el => el.open)) throw new Error('Description did not collapse');
       }
     }
+    const archive = page.locator('#eventsArchive');
+    if (await archive.count() && !await archive.evaluate(el => el.hidden)) {
+      await archive.evaluate(el => { el.open = true; });
+    }
+    const posters = page.locator('#eventsGrid .event-card img.event-poster, #eventsArchiveGrid .event-card img.event-poster');
+    if (await posters.count() !== expectedEvents) throw new Error('Missing event posters');
+    for (const poster of await posters.all()) {
+      await poster.scrollIntoViewIfNeeded();
+      await poster.evaluate(img => img.decode());
+    }
+    if (await archive.count()) await archive.evaluate(el => { el.open = false; });
     const residents = page.locator('#residents .resident-card img');
     if (await residents.count() !== 8) throw new Error('Resident gallery is incomplete');
     await residents.last().scrollIntoViewIfNeeded();
