@@ -13,6 +13,17 @@ const server = spawn(process.execPath,['tools/serve.cjs'],{cwd:root,stdio:'ignor
     await page.goto('http://127.0.0.1:4173/index.html');
     await page.locator('#eventsGrid').waitFor();
     if (await page.locator('#eventsGrid .event-card, #eventsArchiveGrid .event-card').count() !== expectedEvents) throw new Error('Event cards not rendered');
+    const card = page.locator('#eventsGrid .event-card').first();
+    if (await card.count()) {
+      const description = card.locator('.event-description');
+      if (await description.count()) {
+        if (await description.evaluate(el => el.open)) throw new Error('Description should start collapsed');
+        await card.locator('.event-description summary').click();
+        if (!await description.evaluate(el => el.open)) throw new Error('Description did not expand');
+        await card.locator('.event-description summary').click();
+        if (await description.evaluate(el => el.open)) throw new Error('Description did not collapse');
+      }
+    }
     const residents = page.locator('#residents .resident-card img');
     if (await residents.count() !== 8) throw new Error('Resident gallery is incomplete');
     await residents.last().scrollIntoViewIfNeeded();

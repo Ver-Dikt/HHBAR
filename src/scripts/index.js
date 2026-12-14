@@ -236,16 +236,18 @@ document.addEventListener('DOMContentLoaded', () => {
     function createEventCard(event) {
         const card = document.createElement('article');
         card.className = 'event-card';
+
         const poster = document.createElement('img');
         poster.className = 'event-poster';
         poster.alt = event.title;
         poster.loading = 'lazy';
         poster.decoding = 'async';
-        poster.addEventListener('error', () => {
-            poster.remove();
-            card.classList.add('event-card--no-poster');
-        }, { once: true });
-        poster.src = event.image;
+        const posterButton = document.createElement('button');
+        posterButton.type = 'button';
+        posterButton.className = 'event-poster-button';
+        posterButton.setAttribute('aria-label', 'Подробнее: ' + event.title);
+        posterButton.setAttribute('aria-expanded', 'false');
+        posterButton.append(poster);
 
         const info = document.createElement('div');
         info.className = 'event-info';
@@ -255,11 +257,45 @@ document.addEventListener('DOMContentLoaded', () => {
         const title = document.createElement('h3');
         title.textContent = event.title;
         info.append(date, title);
-        for (const text of event.description) {
-            const paragraph = document.createElement('p');
-            paragraph.textContent = text;
-            info.append(paragraph);
+
+        if (event.description.length) {
+            const lines = event.description.flatMap(paragraph => paragraph.split('\n')).map(line => line.trim()).filter(Boolean);
+            const first = lines.find(line => line.length > 45 && !line.startsWith('Билеты:')) || lines[0] || '';
+            const preview = document.createElement('p');
+            preview.className = 'event-preview';
+            preview.textContent = first;
+            info.append(preview);
+
+            const details = document.createElement('details');
+            details.className = 'event-description';
+            const summary = document.createElement('summary');
+            const more = document.createElement('span');
+            more.className = 'event-more';
+            more.textContent = 'Подробнее';
+            const less = document.createElement('span');
+            less.className = 'event-less';
+            less.textContent = 'Свернуть';
+            summary.append(more, less);
+            details.append(summary);
+
+            const full = document.createElement('div');
+            full.className = 'event-full-description';
+            for (const text of event.description) {
+                const paragraph = document.createElement('p');
+                paragraph.textContent = text;
+                full.append(paragraph);
+            }
+            details.append(full);
+            info.append(details);
+
+            posterButton.addEventListener('click', () => { details.open = !details.open; });
+            details.addEventListener('toggle', () => {
+                posterButton.setAttribute('aria-expanded', String(details.open));
+            });
+        } else {
+            posterButton.disabled = true;
         }
+
         if (!event.archived) {
             const booking = document.createElement('a');
             booking.href = event.bookingUrl;
@@ -267,7 +303,15 @@ document.addEventListener('DOMContentLoaded', () => {
             booking.textContent = 'Забронировать столик';
             info.append(booking);
         }
-        card.append(poster, info);
+        card.append(posterButton, info);
+        poster.addEventListener('error', () => {
+            posterButton.classList.add('event-poster-unavailable');
+            posterButton.removeChild(poster);
+            const placeholder = document.createElement('span');
+            placeholder.textContent = 'Афиша пока недоступна';
+            posterButton.append(placeholder);
+        }, { once: true });
+        poster.src = event.image;
         return card;
     }
 
