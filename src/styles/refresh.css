@@ -80,7 +80,9 @@ h1, h2, h3, .event-info time { font-family: 'Barlow Condensed', 'Montserrat', sa
 .event-info { align-self: center; padding: clamp(16px, 4vw, 42px); overflow-wrap: anywhere; }
 .event-info time { display: block; color: var(--primary); font-weight: 700; font-size: 1.5rem; }
 .event-info h3 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.05; margin: 8px 0 12px; }
+.event-info p { white-space: pre-line; }
 .event-info p + p { margin-top: 6px; }
+.event-card.event-card--no-poster { grid-template-columns: minmax(0, 1fr); }
 .event-info .btn { margin-top: 16px; min-height: 44px; }
 .events-archive[hidden] { display: none; }
 .events-archive .events-list { margin-top: 10px; }

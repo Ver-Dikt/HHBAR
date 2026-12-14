@@ -3,6 +3,7 @@ const { spawn } = require('node:child_process');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const root = path.resolve(__dirname,'..');
+const expectedEvents = require('../src/data/events.json').length;
 const server = spawn(process.execPath,['tools/serve.cjs'],{cwd:root,stdio:'ignore'});
 (async()=>{
   await new Promise(r=>setTimeout(r,700));
@@ -11,7 +12,7 @@ const server = spawn(process.execPath,['tools/serve.cjs'],{cwd:root,stdio:'ignor
     const page=await browser.newPage({viewport}); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:4173/index.html');
     await page.locator('#eventsGrid').waitFor();
-    if (await page.locator('#eventsGrid .event-card, #eventsArchiveGrid .event-card').count() !== 4) throw new Error('Event cards not rendered');
+    if (await page.locator('#eventsGrid .event-card, #eventsArchiveGrid .event-card').count() !== expectedEvents) throw new Error('Event cards not rendered');
     const residents = page.locator('#residents .resident-card img');
     if (await residents.count() !== 8) throw new Error('Resident gallery is incomplete');
     await residents.last().scrollIntoViewIfNeeded();
@@ -79,8 +80,8 @@ const server = spawn(process.execPath,['tools/serve.cjs'],{cwd:root,stdio:'ignor
   await localPage.goto(pathToFileURL(path.join(root,'index.html')).href,{waitUntil:'domcontentloaded'});
   await localPage.locator('#eventsGrid').waitFor();
   const localEvents = localPage.locator('#eventsGrid .event-card, #eventsArchiveGrid .event-card');
-  if (await localEvents.count() !== 4) throw new Error('Local-file events failed');
-  const eventSrc = await localEvents.first().locator('img').getAttribute('src');
+  if (await localEvents.count() !== expectedEvents) throw new Error('Local-file events failed');
+  const eventSrc = await localEvents.filter({ hasText: '8 лет HHBAR' }).locator('img').getAttribute('src');
   if (!eventSrc.startsWith('file:')) throw new Error('Local event poster URL is invalid');
   if (await localPage.locator('#residents img[loading="lazy"]').count() !== 8) throw new Error('Local resident gallery is incomplete');
   if(localErrors.length) throw new Error(`Local-file errors: ${localErrors.join('; ')}`);

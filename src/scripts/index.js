@@ -238,10 +238,14 @@ document.addEventListener('DOMContentLoaded', () => {
         card.className = 'event-card';
         const poster = document.createElement('img');
         poster.className = 'event-poster';
-        poster.src = event.image;
-        poster.alt = '';
+        poster.alt = event.title;
         poster.loading = 'lazy';
         poster.decoding = 'async';
+        poster.addEventListener('error', () => {
+            poster.remove();
+            card.classList.add('event-card--no-poster');
+        }, { once: true });
+        poster.src = event.image;
 
         const info = document.createElement('div');
         info.className = 'event-info';
