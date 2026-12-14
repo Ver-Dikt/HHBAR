@@ -1,5 +1,5 @@
-const STATIC_CACHE = 'static-v25';
-const DYNAMIC_CACHE = 'dynamic-v25';
+const STATIC_CACHE = 'static-v26';
+const DYNAMIC_CACHE = 'dynamic-v26';
 const OFFLINE_PAGE = new URL('offline.html', self.registration.scope).href;
 
 const STATIC_ASSETS = [
